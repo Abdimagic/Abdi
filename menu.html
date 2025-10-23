@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Delicious Delicious Pizza</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    
+    <!-- Splitting CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --primary-red: #d32f2f;
+            --dark-charcoal: #1a1a1a;
+            --rich-black: #000000;
+            --light-gray: #f5f5f5;
+            --wood-dark: #3e2723;
+            --wood-medium: #5d4037;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-charcoal);
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        .nav-bar {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-red);
+        }
+        
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary-red);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: white;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background-color: #b71c1c;
+            box-shadow: 0 6px 20px rgba(211, 47, 47, 0.4);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: white;
+            border: 2px solid white;
+            font-weight: 600;
+            padding: 10px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: white;
+            color: var(--dark-charcoal);
+        }
+        
+        .pizza-card {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .pizza-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary-red);
+        }
+        
+        .pizza-image {
+            transition: transform 0.3s ease;
+        }
+        
+        .pizza-card:hover .pizza-image {
+            transform: scale(1.1);
+        }
+        
+        .customizer-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .customizer-content {
+            background: var(--dark-charcoal);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 1200px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .pizza-canvas {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: #f4e4c1;
+            position: relative;
+            margin: 0 auto;
+            border: 8px solid #d4a574;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .topping {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .topping:hover {
+            transform: scale(1.2);
+        }
+        
+        .topping.pepperoni {
+            background: #8B0000;
+            border: 1px solid #654321;
+        }
+        
+        .topping.mushroom {
+            background: #D2B48C;
+            border: 1px solid #8B7355;
+        }
+        
+        .topping.olive {
+            background: #2F4F4F;
+            border: 1px solid #1C1C1C;
+        }
+        
+        .topping.pepper {
+            background: #32CD32;
+            border: 1px solid #228B22;
+        }
+        
+        .base-option, .topping-option {
+            background: #2a2a2a;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .base-option:hover, .topping-option:hover {
+            background: #3a3a3a;
+            border-color: var(--primary-red);
+        }
+        
+        .base-option.selected, .topping-option.selected {
+            background: var(--primary-red);
+            border-color: var(--primary-red);
+            color: white;
+        }
+        
+        .price-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-red);
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .filter-button {
+            background: #2a2a2a;
+            border: 2px solid transparent;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .filter-button:hover, .filter-button.active {
+            background: var(--primary-red);
+            border-color: var(--primary-red);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(300px);
+        }
+        
+        .notification-success {
+            background-color: #4caf50;
+        }
+        
+        .notification-error {
+            background-color: #f44336;
+        }
+        
+        .notification-info {
+            background-color: #2196f3;
+        }
+        
+        /* Floating Italian Flag */
+        .floating-flag {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 40px;
+            animation: float 3s ease-in-out infinite;
+            z-index: 5;
+        }
+        
+        .flag-italy {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .flag-color {
+            flex: 1;
+            height: 100%;
+        }
+        
+        .flag-color.green {
+            background-color: #009246;
+        }
+        
+        .flag-color.white {
+            background-color: #ffffff;
+        }
+        
+        .flag-color.red {
+            background-color: #ce2b37;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-10px) rotate(2deg);
+            }
+            50% {
+                transform: translateY(-5px) rotate(-1deg);
+            }
+            75% {
+                transform: translateY(-8px) rotate(1deg);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .customizer-content {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .pizza-canvas {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .grid-cols-3 {
+                grid-template-columns: repeat(1, 1fr);
+            }
+            
+            .floating-flag {
+                width: 45px;
+                height: 30px;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav-bar fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="font-script text-2xl font-bold text-white">
+                🍕 Delicious
+            </div>
+            
+            <div class="nav-links hidden md:flex items-center gap-8">
+                <a href="index.html" class="nav-link text-white hover:text-red-400 transition-colors">Home</a>
+                <a href="menu.html" class="nav-link text-white hover:text-red-400 transition-colors">Menu</a>
+                <a href="services.html" class="nav-link text-white hover:text-red-400 transition-colors">Services</a>
+                <a href="#blog" class="nav-link text-white hover:text-red-400 transition-colors">Blog</a>
+                <a href="about.html" class="nav-link text-white hover:text-red-400 transition-colors">About</a>
+                <a href="#contact" class="nav-link text-white hover:text-red-400 transition-colors">Contact</a>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4">
+            <div class="flex flex-col gap-4">
+                <a href="index.html" class="nav-link text-white hover:text-red-400 transition-colors">Home</a>
+                <a href="menu.html" class="nav-link text-white hover:text-red-400 transition-colors">Menu</a>
+                <a href="services.html" class="nav-link text-white hover:text-red-400 transition-colors">Services</a>
+                <a href="#blog" class="nav-link text-white hover:text-red-400 transition-colors">Blog</a>
+                <a href="about.html" class="nav-link text-white hover:text-red-400 transition-colors">About</a>
+                <a href="#contact" class="nav-link text-white hover:text-red-400 transition-colors">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="pt-32 pb-16 px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="font-display text-5xl md:text-7xl font-bold mb-6 animate-on-scroll">
+                Our Pizza Menu
+            </h1>
+            <p class="text-xl text-gray-300 max-w-2xl mx-auto animate-on-scroll">
+                Discover our handcrafted pizzas made with authentic Italian recipes and the finest ingredients
+            </p>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="px-6 mb-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-wrap justify-center gap-4">
+                <button class="filter-button active" data-filter="all">All Pizzas</button>
+                <button class="filter-button" data-filter="vegetarian">Vegetarian</button>
+                <button class="filter-button" data-filter="meat">Meat Lovers</button>
+                <button class="filter-button" data-filter="classic">Classic</button>
+                <button class="filter-button" data-filter="specialty">Specialty</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pizza Menu Grid -->
+    <section class="px-6 pb-20">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="pizza-grid">
+                
+                <!-- Margherita Pizza -->
+                <div class="pizza-card animate-on-scroll" data-category="classic vegetarian">
+                    <div class="relative overflow-hidden">
+                        <img src="resources/neapolitan-pizza.jpg" alt="Margherita Pizza" class="pizza-image w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 bg-green-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                            Vegetarian
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">Margherita</h3>
+                        <p class="text-gray-300 mb-4 text-sm">Fresh mozzarella, San Marzano tomatoes, basil, and extra virgin olive oil. The classic Italian pizza that started it all.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-2xl font-bold text-red-400">$12.99</span>
+                            <div class="text-sm text-gray-400">12" • 8 slices</div>
+                        </div>
+                        <button class="btn-primary w-full" onclick="openCustomizer('margherita')">Customize</button>
+                    </div>
+                </div>
+
+                <!-- Pepperoni Pizza -->
+                <div class="pizza-card animate-on-scroll" data-category="meat classic">
+                    <div class="relative overflow-hidden">
+                        <img src="resources/melty-pizza.jpg" alt="Pepperoni Pizza" class="pizza-image w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                            Popular
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">Pepperoni</h3>
+                        <p class="text-gray-300 mb-4 text-sm">Premium pepperoni, mozzarella, and our signature tomato sauce. America's favorite pizza with an Italian twist.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-2xl font-bold text-red-400">$14.99</span>
+                            <div class="text-sm text-gray-400">12" • 8 slices</div>
+                        </div>
+                        <button class="btn-primary w-full" onclick="openCustomizer('pepperoni')">Customize</button>
+                    </div>
+                </div>
+
+                <!-- Quattro Stagioni -->
+                <div class="pizza-card animate-on-scroll" data-category="specialty">
+                    <div class="relative overflow-hidden">
+                        <img src="resources/quattro-stagioni.jpg" alt="Quattro Stagioni Pizza" class="pizza-image w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                            Chef's Choice
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">Quattro Stagioni</h3>
+                        <p class="text-gray-300 mb-4 text-sm">Four seasons: artichokes, ham, mushrooms, and olives. Each quarter represents a different season of flavors.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-2xl font-bold text-red-400">$16.99</span>
+                            <div class="text-sm text-gray-400">12" • 8 slices</div>
+                        </div>
+                        <button class="btn-primary w-full" onclick="openCustomizer('quattro-stagioni')">Customize</button>
+                    </div>
+                </div>
+
+                <!-- Hawaiian Pizza -->
+                <div class="pizza-card animate-on-scroll" data-category="specialty meat">
+                    <div class="relative overflow-hidden">
+                        <img src="resources/pizza-ingredients.jpg" alt="Hawaiian Pizza" class="pizza-image w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">Hawaiian</h3>
+                        <p class="text-gray-300 mb-4 text-sm">Ham, pineapple, mozzarella, and tomato sauce. A tropical twist that combines sweet and savory flavors perfectly.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-2xl font-bold text-red-400">$15.99</span>
+                            <div class="text-sm text-gray-400">12" • 8 slices</div>
+                        </div>
+                        <button class="btn-primary w-full" onclick="openCustomizer('hawaiian')">Customize</button>
+                    </div>
+                </div>
+
+                <!-- Vegetarian Supreme -->
+                <div class="pizza-card animate-on-scroll" data-category="vegetarian">
+                    <div class="relative overflow-hidden">
+                        <img src="resources/pizza-oven.jpg" alt="Vegetarian Pizza" class="pizza-image w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 bg-green-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                            Vegetarian
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">Vegetarian Supreme</h3>
+                        <p class="text-gray-300 mb-4 text-sm">Bell peppers, mushrooms, olives, onions, tomatoes, and mozzarella. A garden-fresh medley of vegetables.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-2xl font-bold text-red-400">$13.99</span>
+                            <div class="text-sm text-gray-400">12" • 8 slices</div>
+                        </div>
+                        <button class="btn-primary w-full" onclick="openCustomizer('vegetarian-supreme')">Customize</button>
+                    </div>
+                </div>
+
+                <!-- Meat Lovers -->
+                <div class="pizza-card animate-on-scroll" data-category="meat">
+                    <div class="relative overflow-hidden">
+                        <img src="resources/chef-cooking.jpg" alt="Meat Lovers Pizza" class="pizza-image w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                        <div class="absolute top-4 right-4 bg-red-600 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                            Meat Lovers
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-2">Meat Lovers</h3>
+                        <p class="text-gray-300 mb-4 text-sm">Pepperoni, sausage, bacon, ham, and meatballs. The ultimate protein-packed pizza for serious meat enthusiasts.</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-2xl font-bold text-red-400">$18.99</span>
+                            <div class="text-sm text-gray-400">12" • 8 slices</div>
+                        </div>
+                        <button class="btn-primary w-full" onclick="openCustomizer('meat-lovers')">Customize</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pizza Customizer Modal -->
+    <div id="pizza-customizer" class="customizer-modal">
+        <div class="customizer-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="font-display text-3xl font-bold">Customize Your Pizza</h2>
+                <button onclick="closeCustomizer()" class="text-white hover:text-red-400 text-2xl">×</button>
+            </div>
+            
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Pizza Canvas -->
+                <div class="lg:col-span-1">
+                    <div class="pizza-canvas" id="pizza-canvas">
+                        <img id="pizza-base-image" src="resources/neapolitan-pizza.jpg" alt="Pizza Base" class="w-full h-full object-cover rounded-full">
+                        <div id="toppings-container"></div>
+                    </div>
+                    <div class="price-display" id="price-display">$12.99</div>
+                </div>
+                
+                <!-- Customization Options -->
+                <div class="lg:col-span-2">
+                    <!-- Base Selection -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4">Choose Your Base</h3>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="base-option selected" data-base="margherita" data-price="12.99">
+                                <h4 class="font-semibold">Margherita</h4>
+                                <p class="text-sm text-gray-400 mt-1">$12.99</p>
+                            </div>
+                            <div class="base-option" data-base="pepperoni" data-price="14.99">
+                                <h4 class="font-semibold">Pepperoni</h4>
+                                <p class="text-sm text-gray-400 mt-1">$14.99</p>
+                            </div>
+                            <div class="base-option" data-base="quattro-stagioni" data-price="16.99">
+                                <h4 class="font-semibold">Quattro Stagioni</h4>
+                                <p class="text-sm text-gray-400 mt-1">$16.99</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Toppings Selection -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4">Add Toppings</h3>
+                        
+                        <!-- Cheese Toppings -->
+                        <div class="mb-6">
+                            <h4 class="font-semibold mb-3 text-red-400">Cheese</h4>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="topping-option" data-topping='{"name":"Extra Mozzarella","price":2.50}'>
+                                    <span class="text-sm">Extra Mozzarella</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$2.50</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Parmesan","price":1.50}'>
+                                    <span class="text-sm">Parmesan</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$1.50</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Gorgonzola","price":2.00}'>
+                                    <span class="text-sm">Gorgonzola</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$2.00</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Meat Toppings -->
+                        <div class="mb-6">
+                            <h4 class="font-semibold mb-3 text-red-400">Meats</h4>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="topping-option" data-topping='{"name":"Extra Pepperoni","price":3.00}'>
+                                    <span class="text-sm">Extra Pepperoni</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$3.00</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Italian Sausage","price":3.50}'>
+                                    <span class="text-sm">Italian Sausage</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$3.50</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Prosciutto","price":4.00}'>
+                                    <span class="text-sm">Prosciutto</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$4.00</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Bacon","price":2.50}'>
+                                    <span class="text-sm">Bacon</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$2.50</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Ham","price":2.00}'>
+                                    <span class="text-sm">Ham</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$2.00</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Meatballs","price":3.00}'>
+                                    <span class="text-sm">Meatballs</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$3.00</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Vegetable Toppings -->
+                        <div class="mb-8">
+                            <h4 class="font-semibold mb-3 text-red-400">Vegetables</h4>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="topping-option" data-topping='{"name":"Mushrooms","price":2.00}'>
+                                    <span class="text-sm">Mushrooms</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$2.00</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Bell Peppers","price":1.50}'>
+                                    <span class="text-sm">Bell Peppers</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$1.50</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Olives","price":1.50}'>
+                                    <span class="text-sm">Olives</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$1.50</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Onions","price":1.00}'>
+                                    <span class="text-sm">Onions</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$1.00</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Tomatoes","price":1.50}'>
+                                    <span class="text-sm">Fresh Tomatoes</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$1.50</p>
+                                </div>
+                                <div class="topping-option" data-topping='{"name":"Spinach","price":2.00}'>
+                                    <span class="text-sm">Spinach</span>
+                                    <p class="text-xs text-gray-400 mt-1">+$2.00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quantity and Add to Cart -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <label class="font-semibold">Quantity:</label>
+                            <div class="flex items-center gap-2">
+                                <button class="btn-secondary px-3 py-1" onclick="changeQuantity(-1)">-</button>
+                                <span id="quantity-display" class="px-4 py-2 bg-gray-700 rounded">1</span>
+                                <button class="btn-secondary px-3 py-1" onclick="changeQuantity(1)">+</button>
+                            </div>
+                        </div>
+                        <button class="btn-primary px-8 py-3 add-to-cart" onclick="addToCart()">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 px-6 relative overflow-hidden">
+        <!-- Floating Italian Flag -->
+        <div class="floating-flag">
+            <div class="flag-italy">
+                <div class="flag-color green"></div>
+                <div class="flag-color white"></div>
+                <div class="flag-color red"></div>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto text-center relative z-10">
+            <div class="font-script text-3xl font-bold mb-4">🍕 Dino's Seattle</div>
+            <p class="text-gray-400 mb-6">Good Times, Great Pizza, Cold Drinks - 21+ After 8 PM</p>
+            <p class="text-gray-500 text-sm">
+                © 2024 Dino's Seattle. All rights reserved. | 1524 E Olive Way, Seattle WA
+            </p>
+        </div>
+    </footer>
+
+    <!-- Main JavaScript -->
+    <script src="main.js"></script>
+    
+    <script>
+        // Menu page specific functionality
+        let currentPizza = {
+            base: 'margherita',
+            basePrice: 12.99,
+            toppings: [],
+            quantity: 1
+        };
+        
+        // Filter functionality
+        function initializeFilters() {
+            const filterButtons = document.querySelectorAll('.filter-button');
+            const pizzaCards = document.querySelectorAll('.pizza-card');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Update active filter
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filter = this.dataset.filter;
+                    
+                    // Filter pizza cards
+                    pizzaCards.forEach(card => {
+                        if (filter === 'all' || card.dataset.category.includes(filter)) {
+                            card.style.display = 'block';
+                            anime({
+                                targets: card,
+                                opacity: [0, 1],
+                                translateY: [20, 0],
+                                duration: 300,
+                                easing: 'easeOutQuart'
+                            });
+                        } else {
+                            anime({
+                                targets: card,
+                                opacity: [1, 0],
+                                translateY: [0, -20],
+                                duration: 200,
+                                easing: 'easeOutQuart',
+                                complete: () => {
+                                    card.style.display = 'none';
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        }
+        
+        // Customizer functionality
+        function openCustomizer(pizzaType) {
+            const modal = document.getElementById('pizza-customizer');
+            modal.style.display = 'flex';
+            
+            // Reset customizer state
+            currentPizza = {
+                base: pizzaType || 'margherita',
+                basePrice: getBasePrice(pizzaType),
+                toppings: [],
+                quantity: 1
+            };
+            
+            updateCustomizerDisplay();
+            
+            // Animate modal in
+            anime({
+                targets: modal.querySelector('.customizer-content'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+        
+        function closeCustomizer() {
+            const modal = document.getElementById('pizza-customizer');
+            
+            anime({
+                targets: modal.querySelector('.customizer-content'),
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeOutQuart',
+                complete: () => {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+        
+        function getBasePrice(pizzaType) {
+            const prices = {
+                'margherita': 12.99,
+                'pepperoni': 14.99,
+                'quattro-stagioni': 16.99,
+                'hawaiian': 15.99,
+                'vegetarian-supreme': 13.99,
+                'meat-lovers': 18.99
+            };
+            return prices[pizzaType] || 12.99;
+        }
+        
+        function updateCustomizerDisplay() {
+            // Update price display
+            const toppingsPrice = currentPizza.toppings.reduce((sum, topping) => sum + topping.price, 0);
+            const totalPrice = (currentPizza.basePrice + toppingsPrice) * currentPizza.quantity;
+            
+            document.getElementById('price-display').textContent = `$${totalPrice.toFixed(2)}`;
+            document.getElementById('quantity-display').textContent = currentPizza.quantity;
+            
+            // Update base selection
+            document.querySelectorAll('.base-option').forEach(option => {
+                option.classList.remove('selected');
+                if (option.dataset.base === currentPizza.base) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            // Update toppings selection
+            document.querySelectorAll('.topping-option').forEach(option => {
+                option.classList.remove('selected');
+                const toppingData = JSON.parse(option.dataset.topping);
+                if (currentPizza.toppings.some(t => t.name === toppingData.name)) {
+                    option.classList.add('selected');
+                }
+            });
+        }
+        
+        function changeQuantity(delta) {
+            const newQuantity = currentPizza.quantity + delta;
+            if (newQuantity >= 1 && newQuantity <= 10) {
+                currentPizza.quantity = newQuantity;
+                updateCustomizerDisplay();
+            }
+        }
+        
+        // Base selection handlers
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.base-option')) {
+                const option = e.target.closest('.base-option');
+                currentPizza.base = option.dataset.base;
+                currentPizza.basePrice = parseFloat(option.dataset.price);
+                updateCustomizerDisplay();
+            }
+            
+            if (e.target.closest('.topping-option')) {
+                const option = e.target.closest('.topping-option');
+                const toppingData = JSON.parse(option.dataset.topping);
+                
+                if (option.classList.contains('selected')) {
+                    // Remove topping
+                    currentPizza.toppings = currentPizza.toppings.filter(t => t.name !== toppingData.name);
+                } else {
+                    // Add topping
+                    currentPizza.toppings.push(toppingData);
+                }
+                
+                updateCustomizerDisplay();
+            }
+        });
+        
+        function addToCart() {
+            const toppingsPrice = currentPizza.toppings.reduce((sum, topping) => sum + topping.price, 0);
+            const totalPrice = (currentPizza.basePrice + toppingsPrice) * currentPizza.quantity;
+            
+            // Show success notification
+            showNotification(`${currentPizza.base.charAt(0).toUpperCase() + currentPizza.base.slice(1)} pizza added to cart for $${totalPrice.toFixed(2)}!`, 'success');
+            
+            // Close customizer
+            closeCustomizer();
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFilters();
+        });
+        
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
